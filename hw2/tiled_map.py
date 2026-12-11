@@ -122,18 +122,19 @@ class TiledMap(object):
       import xml.etree.ElementTree as et
       
       if self._img is None:
+        import os
+        import subprocess
+
+        png = f'{filename[:-4]}.png'
+        if os.path.isfile(png):
+          self._img = png
+        # A map can be decoded without an image or a Tiled installation.
         try:
-          import os
-          
-          self._img = f'{filename[:-4]}.png'
-          if not os.path.exists(self._img) or os.path.getmtime(filename) > os.path.getmtime(self._img):
-            import subprocess
-          
-            print(f'Converting {filename} to {self._img} ...')
-            cmd = ['tmxrasterizer', filename, self._img]
-            subprocess.run(cmd, check=True)
-        except (subprocess.CalledProcessError, ImportError):
-          self._img = None
+          if self._img is None or os.path.getmtime(filename) > os.path.getmtime(png):
+            subprocess.run(['tmxrasterizer', filename, png], check=True)
+            self._img = png
+        except (OSError, subprocess.CalledProcessError):
+          pass
 
       tree = et.parse(filename)
       

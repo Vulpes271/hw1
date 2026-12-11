@@ -1,0 +1,202 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[slovene]{babel}
+\usepackage[margin=20mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage{xcolor,tikz}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% Pred oddajo vpiši ime in priimek v prvi ukaz. V drugi ukaz vpiši opis
+% svoje uporabe UI ter ime orodja in model oziroma različico ali paket.
+% Dokler sta ukaza prazna, se v PDF-ju prikažeta izpolnljivi polji.
+\newcommand*{\ImePriimek}{}
+\newcommand*{\IzjavaUI}{}
+
+\definecolor{naslovi}{HTML}{15283A}
+\definecolor{poudarek}{HTML}{046D73}
+\definecolor{kratka}{HTML}{B65613}
+\definecolor{hitra}{HTML}{17599E}
+\definecolor{cesta}{HTML}{BCC9D4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.5em}
+\hypersetup{
+  pdftitle={Domača naloga 2 – Načrtovanje poti z A*},
+  pdfsubject={Avtonomni mobilni sistemi 2026/27}
+}
+
+\begin{document}
+\begin{Form}
+{\color{poudarek}\sffamily\bfseries AVTONOMNI MOBILNI SISTEMI 2026/27}
+
+\vspace{3mm}
+{\color{naslovi}\sffamily\bfseries\LARGE Domača naloga 2}\\[2mm]
+{\color{naslovi}\sffamily\Large Načrtovanje poti z A*}
+
+\section*{Iskanje poti}
+
+A* vzame iz odprte množice stanje z najmanjšo vrednostjo \(f=g+h\).
+\(g\) je najboljši doslej najdeni strošek do stanja, \(h\) pa spodnja meja
+preostalega stroška. Ob izboljšanju \(g\) se shranita nova vrednost in
+predhodnik. Odprta množica je binarna kopica. Iskanje preskoči stare vnose,
+če je medtem našlo ugodnejši prehod do istega stanja. Ko izbere cilj,
+sledi predhodnikom nazaj in obrne vrstni red vozlišč. Naslednike bere iz
+seznama izhodnih povezav, ki določa dovoljene smeri vožnje.
+
+\section*{Stroški prehodov in hevristike}
+
+\textbf{1. Najkrajša pot.}
+Strošek prehoda je dolžina ceste v metrih. Za hevristiko služi evklidska
+razdalja, saj je dolžina ceste vsaj tolikšna kot razdalja med krajiščema.
+
+\textbf{2. Najhitrejša pot po lokih.}
+Čas prehoda je dolžina ceste, deljena s hitrostjo \(1\,\mathrm{m/s}\) na
+premici oziroma \(0{,}5\,\mathrm{m/s}\) na loku. Četrtinski lok s
+polmerom \(1\,\mathrm{m}\) traja \(\pi\,\mathrm{s}\). Pri največji
+hitrosti bi premika za \(1\,\mathrm{m}\) po obeh oseh trajala skupaj
+\(2\,\mathrm{s}\). Manhattanska razdalja, deljena z \(1\,\mathrm{m/s}\),
+je zato spodnja meja časa tudi pri vožnji po lokih.
+
+\textbf{3. Najhitrejša pot z obračanjem.}
+Prehod skozi ravno ploščico traja \(2\,\mathrm{s}\). Pri zavijanju robot
+prevozi \(1\,\mathrm{m}\) do središča ploščice, med mirovanjem spremeni
+smer za \(\pi/2\) rad pri \(0{,}5\,\mathrm{rad/s}\) in odpelje še
+\(1\,\mathrm{m}\) do roba. Skupni čas prehoda je \(2+\pi\) sekund.
+Stanje hrani vozlišče in smer prihoda, da lahko iskanje pri skupnem
+vozlišču sešteje tudi morebiten čas za spremembo smeri. Začetna in
+končna usmeritev sta prosti. Manhattanska hevristika oceni čas
+premika, ki ga mora robot opraviti tudi pri vožnji z zavoji.
+
+\section*{Računska zahtevnost}
+
+Za doseženi del grafa z \(V\) stanji in \(E\) usmerjenimi prehodi je
+časovna zahtevnost \(O((V+E)\log(V+E))\), dodatni pomnilnik pa
+\(O(V+E)\) zaradi možnih večkratnih vnosov v kopico. Hevristike so
+konsistentne po trikotniški neenakosti. Pri tretji nalogi so na
+vozlišče možne štiri smeri prihoda.
+
+\section*{Izjava o avtorstvu in uporabi UI}
+
+\textbf{Ime in priimek}\quad
+\ifx\ImePriimek\empty
+  \TextField[name=avtor,altname={Ime in priimek},width=85mm,height=5.5mm,
+    bordercolor={0.75 0.81 0.86},backgroundcolor={1 1 1}]{}%
+\else
+  \ImePriimek
+\fi
+
+Za oddano delo prevzemam odgovornost.
+
+\textbf{Uporaba UI}\par
+\ifx\IzjavaUI\empty
+  {\small Vpiši opis uporabe, ime orodja ter model, različico ali naročniški paket.}\par
+  \TextField[name=uporabaUI,altname={Uporaba UI},multiline=true,
+    width=.985\linewidth,height=12mm,
+    bordercolor={0.75 0.81 0.86},backgroundcolor={1 1 1}]{}%
+\else
+  \IzjavaUI
+\fi
+\end{Form}
+
+\newpage
+\section*{Preverjanje poti}
+
+Primere v tabeli ponovimo z zagonom \texttt{python planning.py},
+\texttt{python planning2.py} in \texttt{python planning3.py}. Pri
+predpisanem primeru \(14\to43\) je rezultat \([14, 15, 16, 30, 43]\).
+
+\smallskip
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.27}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}cllrlX@{}}
+\toprule
+Nal. & Zemljevid & Iskanje & Strošek & Razširitve\textsuperscript{1} & Opomba \\
+\midrule
+1 & ams1 & \(14\to43\) & \(7{,}142\,\mathrm{m}\) & \(5/8\) &
+  Dve premici in dva loka. \\
+1 & ams1 & \(53\to126\) & \(28{,}996\,\mathrm{m}\) & \(40/65\) &
+  Po časovnem modelu naloge 2 ta pot traja \(39{,}991\,\mathrm{s}\). \\
+2 & ams1 & \(53\to126\) & \(37{,}708\,\mathrm{s}\) & \(33/68\) &
+  Daljša pot s petimi loki namesto sedmih prihrani \(2{,}283\,\mathrm{s}\). \\
+2 & ams1 & \(296\to358\) & \(29{,}708\,\mathrm{s}\) & \(25/67\) &
+  Pot po lokih ima pet lokov in sedem premic. \\
+3 & ams1 & \(296\to358\) & \(37{,}425\,\mathrm{s}\) & \(39/68\) &
+  Trije zavoji. Slediti poti iz naloge 2 bi trajalo \(39{,}708\,\mathrm{s}\). \\
+3 & ploščica & \(1\to2\) & \(5{,}142\,\mathrm{s}\) & \(1/1\) &
+  Robot zavije od levega roba proti zgornjemu. \\
+3 & ploščica & \(1\to5\) & ni poti & \(2/2\) &
+  Prehod od levega do desnega roba v grafu ni dovoljen. \\
+3 & ams5 & \(26\to628\) & \(50{,}850\,\mathrm{s}\) & \(41/88\) &
+  Na največjem zemljevidu ima izbrana pot 16 prehodov. \\
+\bottomrule
+\end{tabularx}
+
+\textsuperscript{1} Število razširjenih stanj pri A* in pri iskanju
+s \(h=0\) (Dijkstrov algoritem). Cilj se ob izbiri ne razširi.
+\endgroup
+
+Stroški in dosegljivost se ujemajo z ločeno izvedbo Dijkstrovega algoritma
+pri 81\,135 poizvedbah za tri različice na petih priloženih zemljevidih.
+Pri vsaki vrnjeni poti so bile preverjene tudi vse usmerjene povezave.
+
+\medskip
+\begin{minipage}[t]{.49\linewidth}
+\vspace{0pt}
+\centering
+\begin{tikzpicture}[x=3.25mm,y=3.25mm,line cap=round,line join=round]
+  \draw[step=2,cesta!45,thin] (0,4) grid (10,24);
+  \draw[cesta,thin] (0,4) rectangle (10,24);
+  \foreach \x in {0,2,4,6,8,10}
+    \node[font=\scriptsize,below] at (\x,4) {\x};
+  \foreach \y in {4,8,12,16,20,24}
+    \node[font=\scriptsize,left] at (0,\y) {\y};
+  \node[font=\scriptsize,below] at (5,2.7) {\(x\) [m]};
+  \node[font=\scriptsize,rotate=90] at (-2.0,14) {\(y\) [m]};
+  % Koordinate sledijo premicam in četrtinam kroga vzdolž obeh izračunanih poti.
+  \draw[kratka,line width=2.2pt] (4,23) -- (2,23) arc (90:180:1)
+    -- (1,20) arc (180:270:1) arc (-90:0:1) arc (180:90:1)
+    -- (6,21) arc (90:0:1) -- (7,18) -- (7,10)
+    arc (180:270:1) arc (90:0:1) -- (9,6);
+  \draw[hitra,line width=1.1pt] (4,23) -- (2,23) arc (90:180:1)
+    -- (1,20) arc (180:270:1) arc (-90:0:1) arc (180:90:1)
+    -- (8,21) arc (90:0:1) -- (9,18) -- (9,6);
+  \fill[naslovi] (4,23) circle[radius=2pt] (9,6) circle[radius=2pt];
+  \node[font=\scriptsize,right] at (4.15,23) {53};
+  \node[font=\scriptsize,left] at (8.85,5.6) {126};
+\end{tikzpicture}\par
+{\small \textcolor{kratka}{Najkrajša pot}\quad
+\textcolor{hitra}{Najhitrejša po lokih}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+\vspace{0pt}
+\centering
+\vspace{12mm}
+\begin{tikzpicture}[x=21mm,y=21mm,line cap=round,line join=round]
+  \draw[cesta,thin] (0,0) rectangle (2,2);
+  \draw[cesta,line width=2pt,->] (1,0) -- (1,1) -- (2,1);
+  \draw[poudarek,line width=2.4pt,->] (0,1) -- (1,1) -- (1,2);
+  \draw[poudarek,thick,fill=white] (1,1) circle[radius=2.3pt];
+  \fill[poudarek] (0,1) circle[radius=2pt] (1,2) circle[radius=2pt];
+  \fill[cesta] (1,0) circle[radius=2pt] (2,1) circle[radius=2pt];
+  \node[left] at (0,1) {1};
+  \node[below] at (1,0) {3};
+  \node[above] at (1,2) {2};
+  \node[right] at (2,1) {5};
+\end{tikzpicture}\par
+\smallskip
+{\small Pot \(1\to2\) zavije v središču ploščice, kjer v grafu ni vozlišča.}
+\end{minipage}
+
+\medskip
+{\small \textbf{Viri}\quad \emph{Home Assignment 2}, str.~1–6.
+\emph{4\_AMS\_PathPlanning}, prosojnice 35–40.
+\emph{4a\_AMS\_Planiranje\_poti\_v\_grafu}, prosojnice 49–50 in 63–67.}
+\end{document}
